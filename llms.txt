@@ -1,0 +1,38 @@
+# driftless-labs — Apify Actor Examples
+
+> Copy-paste examples, a zero-dependency Node.js runner and a practical GTM tutorial for the five live driftless-labs Apify Store Actors. All Actors are pure HTTP, run at 256 MB default memory, use Pay-Per-Event pricing with no start fee, and bill only valid `status: "ok"` rows — `no_data`, errors, duplicates and filtered rows cost $0.00.
+
+## Live Actors
+
+- [Google Trends Scraper](https://apify.com/driftless-labs/google-trends-scraper): Interest over time and by region, summary trend metrics (`averageInterest`, `trendDirection`, `trendChangePct`), top and rising/Breakout queries. Billed event: `keyword-result` — $0.005 list ($5.00/1,000).
+- [Google Ads Transparency — Ad Creative Monitor](https://apify.com/driftless-labs/ad-creative-monitor): Live ad creatives by domain, advertiser ID or brand query — ad copy, destination URLs, variations, multi-region coverage, optional MP4 downloads. Billed events: `ad-creative` $0.005; optional `ad-video` $0.005.
+- [ATS Jobs API — Career Site Jobs](https://apify.com/driftless-labs/career-site-jobs-api): Normalized live jobs from Greenhouse, Lever, Ashby, Workable and SmartRecruiters — location, remote flag, salary, posted date, URL. Billed event: `job` — $0.004 list ($4.00/1,000).
+- [Bulk Website Contact Extractor](https://apify.com/driftless-labs/bulk-website-contact-extractor): Business emails with MX/hygiene checks, E.164 phones, social profiles, addresses, contact pages and tech stack. Billed event: `domain-contact` — $0.004 list ($4.00/1,000), once per domain only when a valid email or phone is found.
+- [Google News Monitor](https://apify.com/driftless-labs/google-news-monitor): Deduplicated Google News articles with keyword/source filters, publication dates and resolved publisher URLs. Billed event: `article` — $0.003 list ($3.00/1,000).
+
+Store discounts on paid Apify plans: Starter −10%, Scale −20%, Business −30%. Free-plan list prices shown above.
+
+## Setup & Docs
+
+- [README](https://raw.githubusercontent.com/driftless-labs-dev/apify-actor-examples/main/README.md): Quick start, pricing table, Actor overview and copy-paste AI prompts.
+- [AI setup guide (setup.md)](https://raw.githubusercontent.com/driftless-labs-dev/apify-actor-examples/main/setup.md): Read-and-follow contract for AI coding assistants — token handling, API endpoints, per-Actor input fields, valid-row filters, proxy notes and cost estimates.
+- [GTM tutorial](https://raw.githubusercontent.com/driftless-labs-dev/apify-actor-examples/main/tutorials/gtm-signal-monitor.md): Combine all five Actors into one weekly go-to-market signal report.
+- [Zero-dependency runner](https://raw.githubusercontent.com/driftless-labs-dev/apify-actor-examples/main/snippets/run-driftless-actor.mjs): Node.js 18+ CLI and `runActor(slug, input?, token?)` helper using built-in `fetch`.
+- [Tutorial companion script](https://raw.githubusercontent.com/driftless-labs-dev/apify-actor-examples/main/tutorials/gtm-report.mjs): Runs all five Actors in parallel and writes `gtm-report.json`.
+
+## API Pattern
+
+```http
+POST https://api.apify.com/v2/acts/driftless-labs~<slug>/run-sync-get-dataset-items
+Authorization: Bearer <APIFY_TOKEN>
+Content-Type: application/json
+```
+
+- Read `APIFY_TOKEN` from the environment. Never hardcode, print or commit tokens.
+- Only use rows where `status === "ok"`. Treat `no_data` and `error` rows as empty/failed results, not exceptions.
+- Required inputs: `google-trends-scraper` → `keywords`; `ad-creative-monitor` → one of `domains`/`advertiserIds`/`queries`; `career-site-jobs-api` → `companies`; `bulk-website-contact-extractor` → `domains`; `google-news-monitor` → `queries` or `topics`.
+
+## Notes
+
+- Built by **driftless-labs** — https://apify.com/driftless-labs
+- Repository: https://github.com/driftless-labs-dev/apify-actor-examples

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "driftless-labs Apify Actors",
+  "description": "Apify Store Actors and Node.js examples from driftless-labs: Google Trends, Google Ads Transparency, ATS jobs, website contacts and Google News — Pay-Per-Event with no start fee.",
+  "excludeFolders": ["assets"],
+  "rules": [
+    "Use Node.js 18+ built-in fetch; these examples have no npm dependencies.",
+    "Only treat dataset rows with status === \"ok\" as valid results; no_data and error rows are unbilled empty/failed outcomes.",
+    "Actors are Pay-Per-Event with no start fee; estimate billed ok rows before large runs."
+  ]
+}
