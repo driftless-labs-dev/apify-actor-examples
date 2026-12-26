@@ -64,11 +64,11 @@ You are an AI coding assistant or agent. This file tells you how to set up, call
 
 | `slug` | Billed event | Free list price | Required input |
 | --- | --- | ---: | --- |
-| `google-trends-scraper` | `keyword-result` | `$0.005` | `keywords` |
-| `ad-creative-monitor` | `ad-creative` (`ad-video` if `downloadVideo: true`) | `$0.005` each | one of `domains`, `advertiserIds` or `queries` |
-| `career-site-jobs-api` | `job` | `$0.004` | `companies` |
-| `bulk-website-contact-extractor` | `domain-contact` | `$0.004` | `domains` |
-| `google-news-monitor` | `article` | `$0.003` | `queries` or `topics` |
+| `google-trends-scraper` | `keyword-result` (`trending-search` $0.001) | `$0.003` | `keywords` or `trendingNowCountries` |
+| `ad-creative-monitor` | `ad-creative` (`ad-video` if `downloadVideo: true`) | `$0.002` (video `$0.005`) | one of `domains`, `advertiserIds` or `queries` |
+| `career-site-jobs-api` | `job` | `$0.002` | `companies` |
+| `bulk-website-contact-extractor` | `domain-contact` | `$0.0025` | `domains` |
+| `google-news-monitor` | `article` | `$0.0015` | `queries` or `topics` |
 
 Every Actor defaults to **256 MB** memory and completes typical runs well under the 300-second sync limit.
 
@@ -105,7 +105,9 @@ Every Actor defaults to **256 MB** memory and completes typical runs well under 
 
 **Valid rows:** `status === "ok"`. Keywords with `no_data` or `error` cost `$0.00`.
 
-**Billing:** `keyword-result` — `$0.005` per keyword with positive, non-empty data.
+**Comparison and Trending Now:** `compareKeywords: true` (2 to 5 keywords) puts scores on one scale. `trendingNowCountries: ["US"]` returns about 10 current searches per country as `recordType: "trending"` rows; `keywords` may then be omitted.
+
+**Billing:** `keyword-result` — `$0.003` per keyword with positive, non-empty data. `trending-search` — `$0.001` per trending search.
 
 **Proxy:** default `proxyConfiguration` uses Apify Proxy (`useApifyProxy: true`). For larger lists (20–100 keywords) or scheduled runs, you may offer to enable rotating `RESIDENTIAL` proxies (`apifyProxyGroups: ["RESIDENTIAL"]`) to reduce `429` rate limits; proxy usage follows standard Apify platform billing, so only enable it if the user agrees.
 
@@ -148,9 +150,9 @@ Combined limit: **50 unique targets** across `domains` + `advertiserIds` + `quer
 
 **Valid rows:** `recordType === "creative" && status === "ok"` for ad creatives; `recordType === "video" && status === "ok"` for downloaded videos. `recordType === "target"` rows with `no_data`/`error` are unbilled.
 
-**Billing:** `ad-creative` — `$0.005` per valid creative; `ad-video` — `$0.005` per successfully downloaded video (only when `downloadVideo: true`). Duplicates and failed targets cost `$0.00`.
+**Billing:** `ad-creative` — `$0.002` per valid creative; `ad-video` — `$0.005` per successfully downloaded video (only when `downloadVideo: true`). Duplicates and failed targets cost `$0.00`.
 
-**Proxy:** default `proxyConfiguration` uses rotating Apify **RESIDENTIAL** proxy (`useApifyProxy: true`, `apifyProxyGroups: ["RESIDENTIAL"]`). It is required for reliable access and already included in the flat `$0.005` creative price — leave it unchanged.
+**Proxy:** default `proxyConfiguration` uses rotating Apify **RESIDENTIAL** proxy (`useApifyProxy: true`, `apifyProxyGroups: ["RESIDENTIAL"]`). It is required for reliable access and already included in the flat `$0.002` creative price — leave it unchanged.
 
 ---
 
@@ -163,9 +165,14 @@ Combined limit: **50 unique targets** across `domains` + `advertiserIds` + `quer
 
 | Field | Required | Notes |
 | --- | --- | --- |
-| `companies` | yes | Each entry is `{ "ats", "slug", "company"? }` or a string `"<ats>:<slug>"` / `"<ats>/<slug>"`. Up to 100 unique companies per run. |
+| `companies` | yes | Each entry is a careers page or job board URL, `{ "ats", "slug", "company"? }`, or a string `"<ats>:<slug>"` / `"<ats>/<slug>"`. Up to 100 unique companies per run. |
 | `includeDescription` | no | Default `true`; plain-text description capped at 6,000 chars. Set `false` for leaner rows. |
 | `maxJobsPerCompany` | no | Default 200, clamp 1–1000. Keep low for test runs. |
+| `titleKeywords` / `excludeTitleKeywords` | no | Whole-word title filters applied before billing; `engineer*` matches other endings. |
+| `locations` / `departments` | no | Text filters on location and department/team. |
+| `remoteOnly` | no | Default `false`. |
+| `postedWithinDays` | no | Default 0 (off). |
+| `monitorId` | no | Any name; later runs with the same name return and bill only new jobs. |
 
 Supported `ats` values: `greenhouse`, `lever`, `ashby`, `workable`, `smartrecruiters`.
 
@@ -184,7 +191,7 @@ Supported `ats` values: `greenhouse`, `lever`, `ashby`, `workable`, `smartrecrui
 
 **Valid rows:** `recordType === "job" && status === "ok"`. Board-level rows (`recordType === "board"`, `status === "no_data"` or `"error"`) are unbilled diagnostics.
 
-**Billing:** `job` — `$0.004` per valid job row. Empty boards, invalid rows, duplicates and failed requests cost `$0.00`.
+**Billing:** `job` — `$0.002` per valid job row. Empty boards, invalid rows, duplicates and failed requests cost `$0.00`.
 
 **Proxy:** fetches public ATS endpoints directly; no proxy required. Any `RESIDENTIAL` group is stripped with a warning.
 
@@ -219,7 +226,7 @@ Supported `ats` values: `greenhouse`, `lever`, `ashby`, `workable`, `smartrecrui
 
 **Valid rows:** `status === "ok"`. Rows with `social_only`, `redirected`, `no_contact` or `error` are unbilled.
 
-**Billing:** `domain-contact` — `$0.004` once per domain, only after at least one valid business email or phone is extracted. No per-page charge.
+**Billing:** `domain-contact` — `$0.0025` once per domain, only after at least one valid business email or phone is extracted. No per-page charge.
 
 **Proxy:** direct HTTP by default (no proxy needed). Optional datacenter Apify Proxy or custom `proxyUrls` are supported; `RESIDENTIAL` is disabled in v1.0 and falls back with a warning.
 
@@ -241,6 +248,8 @@ Supported `ats` values: `greenhouse`, `lever`, `ashby`, `workable`, `smartrecrui
 | `language` / `country` | no | Defaults `"en"` / `"US"`. |
 | `timeRange` | no | Default `"7d"`; accepts `1h`, `1d`, `7d`, `30d`, `1y` (ignored if the query already has `when:`). |
 | `maxItemsPerFeed` | no | Default 20, max 100. |
+| `sortBy` | no | `newest` (default) or `relevance`. |
+| `monitorId` | no | Any name; later runs with the same name return and bill only new articles. |
 | `resolveUrls` | no | Default `true`; resolves publisher URLs at no extra charge. |
 | `includeKeywords` / `excludeKeywords` | no | Pre-billing text filters on headline/snippet. |
 | `includeSources` / `excludeSources` | no | Pre-billing publisher name/domain filters, e.g. `["prnewswire.com"]`. |
@@ -259,7 +268,7 @@ Supported `ats` values: `greenhouse`, `lever`, `ashby`, `workable`, `smartrecrui
 
 **Valid rows:** `recordType === "article" && status === "ok"`. Feed rows (`recordType === "feed"`, `status === "no_data"` or `"error"`) are unbilled diagnostics.
 
-**Billing:** `article` — `$0.003` per unique valid article. Filtered, duplicate and failed rows cost `$0.00`.
+**Billing:** `article` — `$0.0015` per unique valid article. Filtered, duplicate and failed rows cost `$0.00`.
 
 **Proxy:** direct HTTP only (no proxy needed, zero proxy fee). Proxy settings and `RESIDENTIAL` are ignored with a warning.
 

@@ -10,11 +10,11 @@ Everything runs as pure HTTP with **256 MB** default memory and **Pay-Per-Event 
 
 | Stage | Actor (Store listing) | Billed event & list price | What you get |
 | --- | --- | --- | --- |
-| Demand | [Google Trends Scraper](https://apify.com/driftless-labs/google-trends-scraper) | `keyword-result` — `$0.005` (`$5.00/1,000`) | Interest over time, summary metrics (`averageInterest`, `trendDirection`, `trendChangePct`), top & rising/Breakout queries, regional scores |
-| Ads | [Google Ads Transparency — Ad Creative Monitor](https://apify.com/driftless-labs/ad-creative-monitor) | `ad-creative` `$0.005` + optional `ad-video` `$0.005` | Ad creatives by domain/brand, ad copy (`headline`, `description`), destination URL, variations, multi-region coverage, optional MP4 downloads |
-| Hiring | [ATS Jobs API — Career Site Jobs](https://apify.com/driftless-labs/career-site-jobs-api) | `job` — `$0.004` (`$4.00/1,000`) | Live jobs from Greenhouse, Lever, Ashby, Workable & SmartRecruiters with location, remote flag, salary, posted date and URL |
-| Contacts | [Bulk Website Contact Extractor](https://apify.com/driftless-labs/bulk-website-contact-extractor) | `domain-contact` — `$0.004` (`$4.00/1,000`) | Emails with MX/hygiene checks, E.164 phones, 14 social links, addresses, contact forms & tech stack |
-| News | [Google News Monitor](https://apify.com/driftless-labs/google-news-monitor) | `article` — `$0.003` (`$3.00/1,000`) | Deduped Google News articles with keyword/source filters, `sourceDomain` and resolved publisher URLs |
+| Demand | [Google Trends Scraper](https://apify.com/driftless-labs/google-trends-scraper) | `keyword-result` — `$0.003` (`$3.00/1,000`) | Interest over time, summary metrics (`averageInterest`, `trendDirection`, `trendChangePct`), top & rising/Breakout queries, regional scores |
+| Ads | [Google Ads Transparency — Ad Creative Monitor](https://apify.com/driftless-labs/ad-creative-monitor) | `ad-creative` `$0.002` + optional `ad-video` `$0.005` | Ad creatives by domain/brand, ad copy (`headline`, `description`), destination URL, variations, multi-region coverage, optional MP4 downloads |
+| Hiring | [ATS Jobs API — Career Site Jobs](https://apify.com/driftless-labs/career-site-jobs-api) | `job` — `$0.002` (`$2.00/1,000`) | Live jobs from Greenhouse, Lever, Ashby, Workable & SmartRecruiters with location, remote flag, salary, posted date and URL |
+| Contacts | [Bulk Website Contact Extractor](https://apify.com/driftless-labs/bulk-website-contact-extractor) | `domain-contact` — `$0.0025` (`$2.50/1,000`) | Emails with MX/hygiene checks, E.164 phones, 14 social links, addresses, contact forms & tech stack |
+| News | [Google News Monitor](https://apify.com/driftless-labs/google-news-monitor) | `article` — `$0.0015` (`$1.50/1,000`) | Deduped Google News articles with keyword/source filters, `sourceDomain` and resolved publisher URLs |
 
 Store discounts are available on every Actor: Starter −10%, Scale −20%, Business −30%. Check each Store listing for current pricing.
 
@@ -233,11 +233,11 @@ The script runs the five Actors in parallel and writes a compact `gtm-report.jso
 
 | Run | Billed rows | Approx. cost |
 | --- | ---: | ---: |
-| 2 trend keywords, both `ok` | 2 `keyword-result` | `$0.01` |
-| 10 ad creatives | 10 `ad-creative` | `$0.05` |
-| 10 jobs | 10 `job` | `$0.04` |
-| 1 domain contact found | 1 `domain-contact` | `$0.004` |
-| 10 news articles | 10 `article` | `$0.03` |
+| 2 trend keywords, both `ok` | 2 `keyword-result` | `$0.006` |
+| 10 ad creatives | 10 `ad-creative` | `$0.02` |
+| 10 jobs | 10 `job` | `$0.02` |
+| 1 domain contact found | 1 `domain-contact` | `$0.0025` |
+| 10 news articles | 10 `article` | `$0.015` |
 
 Starter / Scale / Business Apify plans receive Store discounts (10% / 20% / 30% off). Every Actor defaults to **256 MB** and has **no start fee**.
 

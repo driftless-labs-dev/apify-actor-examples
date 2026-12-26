@@ -11,36 +11,45 @@
 import { writeFile } from 'node:fs/promises';
 import { runActor } from '../snippets/run-driftless-actor.mjs';
 
-const [trends, adRows, jobRows, contacts, newsRows] = await Promise.all([
-    runActor('google-trends-scraper', {
+const tasks = [
+    ['trends', runActor('google-trends-scraper', {
         keywords: ['ai agents', 'mcp server'],
         geo: 'US',
         timeRange: 'today 12-m',
-    }),
-    runActor('ad-creative-monitor', {
+    })],
+    ['ads', runActor('ad-creative-monitor', {
         domains: ['stripe.com'],
         regions: ['US'],
         maxAdsPerTarget: 10,
         includeAdText: true,
         includeDetails: false,
-    }),
-    runActor('career-site-jobs-api', {
+    })],
+    ['jobs', runActor('career-site-jobs-api', {
         companies: [{ ats: 'ashby', slug: 'ramp', company: 'Ramp' }],
         includeDescription: false,
         maxJobsPerCompany: 10,
-    }),
-    runActor('bulk-website-contact-extractor', {
+    })],
+    ['contacts', runActor('bulk-website-contact-extractor', {
         domains: ['apify.com'],
         maxPagesPerSite: 3,
         checkEmailMx: true,
-    }),
-    runActor('google-news-monitor', {
+    })],
+    ['news', runActor('google-news-monitor', {
         queries: ['"AI agents"'],
         timeRange: '7d',
         maxItemsPerFeed: 10,
         excludeSources: ['prnewswire.com'],
-    }),
-]);
+    })],
+];
+
+const settled = await Promise.allSettled(tasks.map(([, p]) => p));
+const pick = (idx, label) => {
+    const res = settled[idx];
+    if (res.status === 'fulfilled') return res.value;
+    console.warn(`[warn] ${label} failed: ${res.reason?.message ?? res.reason}`);
+    return [];
+};
+const [trends, adRows, jobRows, contacts, newsRows] = tasks.map(([label], idx) => pick(idx, label));
 
 const report = {
     generatedAt: new Date().toISOString(),
